@@ -1,0 +1,423 @@
+{% extends "base.html" %}
+
+{% block title %}Find Co-founders - StartupHub{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-4">Find Your Perfect Co-founder</h1>
+                <p class="lead mb-4">
+                    Connect with talented entrepreneurs who share your vision and complement your skills. Build the dream team for your startup.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <div class="input-group" style="max-width: 400px;">
+                        <input type="text" class="form-control form-control-lg" placeholder="Search co-founders..." id="searchInput">
+                        <button class="btn btn-outline-light" type="button">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <button class="btn btn-warning btn-lg">
+                        <i class="fas fa-users me-2"></i>Browse Co-founders
+                    </button>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <i class="fas fa-handshake display-1 text-warning"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Skills Filter -->
+<section class="py-3 bg-light">
+    <div class="container">
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+            <button class="btn btn-outline-primary btn-sm filter-btn active" data-filter="all">All</button>
+            <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="technical">Technical</button>
+            <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="business">Business</button>
+            <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="marketing">Marketing</button>
+            <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="design">Design</button>
+            <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="sales">Sales</button>
+            <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="finance">Finance</button>
+        </div>
+    </div>
+</section>
+
+<!-- Co-founders Grid -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Sidebar Filters -->
+            <div class="col-lg-3 mb-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0">Filter Co-founders</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Experience Level</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="expFirst" value="first_time">
+                                <label class="form-check-label" for="expFirst">First-time Founder</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="expSerial" value="serial">
+                                <label class="form-check-label" for="expSerial">Serial Entrepreneur</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="expCorporate" value="corporate">
+                                <label class="form-check-label" for="expCorporate">Corporate Background</label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Industries</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="indTech" value="technology">
+                                <label class="form-check-label" for="indTech">Technology</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="indHealth" value="healthcare">
+                                <label class="form-check-label" for="indHealth">Healthcare</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="indFinance" value="finance">
+                                <label class="form-check-label" for="indFinance">Finance</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="indEdu" value="education">
+                                <label class="form-check-label" for="indEdu">Education</label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="form-control form-control-sm" placeholder="City, Country">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="remoteOk">
+                                <label class="form-check-label" for="remoteOk">Open to Remote</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="hasIdea">
+                                <label class="form-check-label" for="hasIdea">Has Startup Idea</label>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary w-100" onclick="applyFilters()">Apply Filters</button>
+                    </div>
+                </div>
+                
+                <!-- Co-founder Tips -->
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body">
+                        <h6 class="text-primary"><i class="fas fa-lightbulb me-2"></i>Co-founder Tips</h6>
+                        <ul class="list-unstyled small text-muted">
+                            <li class="mb-2">• Look for complementary skills</li>
+                            <li class="mb-2">• Ensure shared vision and values</li>
+                            <li class="mb-2">• Discuss equity split early</li>
+                            <li class="mb-2">• Define roles and responsibilities</li>
+                            <li>• Consider working together first</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Co-founders List -->
+            <div class="col-lg-9">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="mb-0">Potential Co-founders</h4>
+                    <span class="text-muted" id="resultsCount">Loading...</span>
+                </div>
+                
+                <div id="cofoundersContainer" class="row g-4">
+                    <!-- Loading placeholder -->
+                    <div class="col-12 text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="text-muted mt-3">Loading potential co-founders...</p>
+                    </div>
+                </div>
+                
+                <!-- Load More Button -->
+                <div class="text-center mt-4">
+                    <button class="btn btn-outline-primary" id="loadMoreBtn" style="display: none;">
+                        <i class="fas fa-plus me-2"></i>Load More Co-founders
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Success Stories -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Success Stories</h2>
+            <p class="lead text-muted">Co-founders who found each other on StartupHub</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4 text-center">
+                        <div class="d-flex justify-content-center mb-3">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 50px; height: 50px;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+                        <h5>TechFlow</h5>
+                        <p class="text-muted mb-3">"We met on StartupHub and built a $2M ARR SaaS platform together."</p>
+                        <small class="text-muted">- Sarah & Mike, Co-founders</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4 text-center">
+                        <div class="d-flex justify-content-center mb-3">
+                            <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 50px; height: 50px;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+                        <h5>HealthTech Solutions</h5>
+                        <p class="text-muted mb-3">"Found my technical co-founder here and raised $5M Series A."</p>
+                        <small class="text-muted">- Dr. Lisa & Alex, Co-founders</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4 text-center">
+                        <div class="d-flex justify-content-center mb-3">
+                            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 50px; height: 50px;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+                        <h5>EcoCommerce</h5>
+                        <p class="text-muted mb-3">"Perfect match! We complement each other's skills perfectly."</p>
+                        <small class="text-muted">- Emma & David, Co-founders</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentPage = 1;
+let currentFilters = {};
+let allCofounders = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadCofounders();
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    // Filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentFilters.skill = this.dataset.filter === 'all' ? null : this.dataset.filter;
+            currentPage = 1;
+            loadCofounders();
+        });
+    });
+    
+    // Search input
+    const searchInput = document.getElementById('searchInput');
+    let searchTimeout;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            currentFilters.search = this.value;
+            currentPage = 1;
+            loadCofounders();
+        }, 300);
+    });
+    
+    // Load more button
+    document.getElementById('loadMoreBtn').addEventListener('click', function() {
+        currentPage++;
+        loadCofounders(true);
+    });
+}
+
+async function loadCofounders(append = false) {
+    try {
+        const params = new URLSearchParams({
+            page: currentPage,
+            per_page: 12,
+            user_type: 'founder',
+            ...currentFilters
+        });
+        
+        const response = await fetch(`/api/users?${params}`);
+        const data = await response.json();
+        
+        if (!append) {
+            allCofounders = data.users;
+        } else {
+            allCofounders = [...allCofounders, ...data.users];
+        }
+        
+        renderCofounders(allCofounders, !append);
+        updateResultsCount(data.total);
+        
+        // Show/hide load more button
+        const loadMoreBtn = document.getElementById('loadMoreBtn');
+        if (data.current_page < data.pages) {
+            loadMoreBtn.style.display = 'block';
+        } else {
+            loadMoreBtn.style.display = 'none';
+        }
+        
+    } catch (error) {
+        console.error('Error loading co-founders:', error);
+        document.getElementById('cofoundersContainer').innerHTML = `
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-exclamation-triangle text-warning fa-3x mb-3"></i>
+                <h5>Error Loading Co-founders</h5>
+                <p class="text-muted">Please try again later.</p>
+            </div>
+        `;
+    }
+}
+
+function renderCofounders(cofounders, clear = true) {
+    const container = document.getElementById('cofoundersContainer');
+    
+    if (clear) {
+        container.innerHTML = '';
+    }
+    
+    if (cofounders.length === 0) {
+        container.innerHTML = `
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h5>No Co-founders Found</h5>
+                <p class="text-muted">Try adjusting your filters or search terms.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    cofounders.forEach(cofounder => {
+        const cofounderCard = createCofounderCard(cofounder);
+        container.insertAdjacentHTML('beforeend', cofounderCard);
+    });
+}
+
+function createCofounderCard(cofounder) {
+    return `
+        <div class="col-lg-6 col-xl-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4 text-center">
+                    <div class="avatar-lg mx-auto mb-3">
+                        <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <i class="fas fa-user fa-2x"></i>
+                        </div>
+                    </div>
+                    <h5 class="card-title">${cofounder.first_name} ${cofounder.last_name}</h5>
+                    <p class="text-muted mb-3">${cofounder.bio || 'Passionate entrepreneur looking for co-founder opportunities'}</p>
+                    
+                    <div class="mb-3">
+                        <span class="badge bg-warning">Founder</span>
+                        ${cofounder.location ? `<span class="badge bg-secondary">${cofounder.location}</span>` : ''}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary btn-sm" onclick="connectWithCofounder(${cofounder.id})">
+                            <i class="fas fa-handshake me-1"></i>Connect
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="viewProfile(${cofounder.id})">
+                            <i class="fas fa-eye me-1"></i>View Profile
+                        </button>
+                    </div>
+                    
+                    <div class="mt-3 d-flex justify-content-center gap-2">
+                        ${cofounder.linkedin_url ? `<a href="${cofounder.linkedin_url}" target="_blank" class="text-primary"><i class="fab fa-linkedin"></i></a>` : ''}
+                        ${cofounder.github_url ? `<a href="${cofounder.github_url}" target="_blank" class="text-dark"><i class="fab fa-github"></i></a>` : ''}
+                        ${cofounder.website_url ? `<a href="${cofounder.website_url}" target="_blank" class="text-info"><i class="fas fa-globe"></i></a>` : ''}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function updateResultsCount(total) {
+    document.getElementById('resultsCount').textContent = `${total} potential co-founders`;
+}
+
+function connectWithCofounder(cofounderId) {
+    // Implement connection functionality
+    alert('Connection request sent to potential co-founder!');
+}
+
+function viewProfile(cofounderId) {
+    // Implement view profile functionality
+    window.location.href = `/profile/${cofounderId}`;
+}
+
+function applyFilters() {
+    // Collect filter values
+    const experience = [];
+    document.querySelectorAll('input[type="checkbox"][id^="exp"]:checked').forEach(cb => {
+        experience.push(cb.value);
+    });
+    
+    const industries = [];
+    document.querySelectorAll('input[type="checkbox"][id^="ind"]:checked').forEach(cb => {
+        industries.push(cb.value);
+    });
+    
+    currentFilters.experience = experience.join(',');
+    currentFilters.industries = industries.join(',');
+    currentFilters.remote_ok = document.getElementById('remoteOk').checked;
+    currentFilters.has_idea = document.getElementById('hasIdea').checked;
+    
+    currentPage = 1;
+    loadCofounders();
+}
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.filter-btn.active {
+    background-color: var(--bs-primary);
+    color: white;
+    border-color: var(--bs-primary);
+}
+
+.card {
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+}
+</style>
+{% endblock %}

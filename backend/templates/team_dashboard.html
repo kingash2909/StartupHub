@@ -1,0 +1,697 @@
+{% extends "base.html" %}
+
+{% block title %}Team Member Dashboard - StartupHub{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="avatar-lg mx-auto mb-3">
+                            <img src="/static/images/default-avatar.jpg" alt="Profile" class="rounded-circle" width="80" height="80">
+                        </div>
+                        <h5 class="mb-1">{{ current_user.first_name }} {{ current_user.last_name }}</h5>
+                        <p class="text-muted mb-0">Team Member</p>
+                        <span class="badge bg-warning">{{ current_user.location or 'Location not set' }}</span>
+                    </div>
+                    
+                    <nav class="nav nav-pills flex-column">
+                        <a class="nav-link active" href="#overview" data-bs-toggle="pill">
+                            <i class="fas fa-chart-line me-2"></i>Overview
+                        </a>
+                        <a class="nav-link" href="#jobs" data-bs-toggle="pill">
+                            <i class="fas fa-briefcase me-2"></i>Browse Jobs
+                        </a>
+                        <a class="nav-link" href="#applications" data-bs-toggle="pill">
+                            <i class="fas fa-file-alt me-2"></i>My Applications
+                        </a>
+                        <a class="nav-link" href="#startups" data-bs-toggle="pill">
+                            <i class="fas fa-rocket me-2"></i>Browse Startups
+                        </a>
+                        <a class="nav-link" href="#cofounders" data-bs-toggle="pill">
+                            <i class="fas fa-handshake me-2"></i>Co-founder Opportunities
+                        </a>
+                        <a class="nav-link" href="#connections" data-bs-toggle="pill">
+                            <i class="fas fa-network-wired me-2"></i>Connections
+                        </a>
+                        <a class="nav-link" href="#profile" data-bs-toggle="pill">
+                            <i class="fas fa-user-cog me-2"></i>Profile Settings
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9 col-md-8">
+            <div class="tab-content">
+                <!-- Overview Tab -->
+                <div class="tab-pane fade show active" id="overview">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="fw-bold">Career Dashboard</h2>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary" onclick="showTab('jobs')">
+                                <i class="fas fa-search me-2"></i>Find Jobs
+                            </button>
+                            <button class="btn btn-warning" onclick="showTab('cofounders')">
+                                <i class="fas fa-handshake me-2"></i>Co-founder Ops
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-lg-3 col-md-6">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <div class="bg-primary text-white rounded-circle p-3">
+                                                <i class="fas fa-file-alt fa-lg"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h3 class="mb-0" id="totalApplications">0</h3>
+                                            <p class="text-muted mb-0">Applications Sent</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3 col-md-6">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <div class="bg-success text-white rounded-circle p-3">
+                                                <i class="fas fa-check fa-lg"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h3 class="mb-0" id="acceptedApplications">0</h3>
+                                            <p class="text-muted mb-0">Accepted</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3 col-md-6">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <div class="bg-warning text-white rounded-circle p-3">
+                                                <i class="fas fa-clock fa-lg"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h3 class="mb-0" id="pendingApplications">0</h3>
+                                            <p class="text-muted mb-0">Pending</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3 col-md-6">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <div class="bg-info text-white rounded-circle p-3">
+                                                <i class="fas fa-network-wired fa-lg"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h3 class="mb-0" id="connectionsCount">0</h3>
+                                            <p class="text-muted mb-0">Connections</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity and Quick Actions -->
+                    <div class="row g-4">
+                        <div class="col-lg-8">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-white">
+                                    <h5 class="mb-0">Recent Activity</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="recentActivity">
+                                        <div class="text-center py-4">
+                                            <i class="fas fa-clock fa-2x text-muted mb-3"></i>
+                                            <p class="text-muted">No recent activity</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-4">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-white">
+                                    <h5 class="mb-0">Quick Actions</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-outline-primary" onclick="showTab('jobs')">
+                                            <i class="fas fa-search me-2"></i>Browse Jobs
+                                        </button>
+                                        <button class="btn btn-outline-success" onclick="showTab('startups')">
+                                            <i class="fas fa-rocket me-2"></i>Explore Startups
+                                        </button>
+                                        <button class="btn btn-outline-warning" onclick="showTab('cofounders')">
+                                            <i class="fas fa-handshake me-2"></i>Co-founder Ops
+                                        </button>
+                                        <button class="btn btn-outline-info" onclick="showTab('connections')">
+                                            <i class="fas fa-network-wired me-2"></i>Network
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Browse Jobs Tab -->
+                <div class="tab-pane fade" id="jobs">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="fw-bold">Browse Job Opportunities</h2>
+                        <button class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#jobFiltersCollapse">
+                            <i class="fas fa-filter me-2"></i>Filters
+                        </button>
+                    </div>
+
+                    <!-- Job Filters -->
+                    <div class="collapse mb-4" id="jobFiltersCollapse">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <label class="form-label">Role Type</label>
+                                        <select class="form-select" id="roleTypeFilter">
+                                            <option value="">All Types</option>
+                                            <option value="full_time">Full Time</option>
+                                            <option value="part_time">Part Time</option>
+                                            <option value="contract">Contract</option>
+                                            <option value="cofounder">Co-founder</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Experience Level</label>
+                                        <select class="form-select" id="experienceFilter">
+                                            <option value="">All Levels</option>
+                                            <option value="entry">Entry Level</option>
+                                            <option value="mid">Mid Level</option>
+                                            <option value="senior">Senior Level</option>
+                                            <option value="lead">Lead/Principal</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Remote Work</label>
+                                        <select class="form-select" id="remoteFilter">
+                                            <option value="">Any</option>
+                                            <option value="true">Remote Only</option>
+                                            <option value="false">On-site Only</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button class="btn btn-primary w-100 mt-4" onclick="applyJobFilters()">
+                                            Apply Filters
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="jobsContainer">
+                        <div class="text-center py-5">
+                            <i class="fas fa-spinner fa-spin fa-2x text-muted mb-3"></i>
+                            <p class="text-muted">Loading job opportunities...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Applications Tab -->
+                <div class="tab-pane fade" id="applications">
+                    <h2 class="fw-bold mb-4">My Applications</h2>
+                    <div id="applicationsContainer">
+                        <div class="text-center py-5">
+                            <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No applications yet</h4>
+                            <p class="text-muted">Start applying to jobs to see your applications here</p>
+                            <button class="btn btn-primary" onclick="showTab('jobs')">
+                                <i class="fas fa-search me-2"></i>Browse Jobs
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Browse Startups Tab -->
+                <div class="tab-pane fade" id="startups">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="fw-bold">Browse Startups</h2>
+                        <button class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#startupFiltersCollapse">
+                            <i class="fas fa-filter me-2"></i>Filters
+                        </button>
+                    </div>
+
+                    <!-- Startup Filters -->
+                    <div class="collapse mb-4" id="startupFiltersCollapse">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Industry</label>
+                                        <select class="form-select" id="startupIndustryFilter">
+                                            <option value="">All Industries</option>
+                                            <option value="technology">Technology</option>
+                                            <option value="healthcare">Healthcare</option>
+                                            <option value="finance">Finance</option>
+                                            <option value="education">Education</option>
+                                            <option value="ecommerce">E-commerce</option>
+                                            <option value="saas">SaaS</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Stage</label>
+                                        <select class="form-select" id="startupStageFilter">
+                                            <option value="">All Stages</option>
+                                            <option value="idea">Idea</option>
+                                            <option value="mvp">MVP</option>
+                                            <option value="early">Early Stage</option>
+                                            <option value="growth">Growth</option>
+                                            <option value="scale">Scale</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button class="btn btn-primary w-100 mt-4" onclick="applyStartupFilters()">
+                                            Apply Filters
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="startupsContainer">
+                        <div class="text-center py-5">
+                            <i class="fas fa-spinner fa-spin fa-2x text-muted mb-3"></i>
+                            <p class="text-muted">Loading startups...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Co-founder Opportunities Tab -->
+                <div class="tab-pane fade" id="cofounders">
+                    <h2 class="fw-bold mb-4">Co-founder Opportunities</h2>
+                    <div id="cofounderContainer">
+                        <div class="text-center py-5">
+                            <i class="fas fa-handshake fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No co-founder opportunities</h4>
+                            <p class="text-muted">Startups looking for co-founders will appear here</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Connections Tab -->
+                <div class="tab-pane fade" id="connections">
+                    <h2 class="fw-bold mb-4">Connections & Networking</h2>
+                    <div id="connectionsContainer">
+                        <div class="text-center py-5">
+                            <i class="fas fa-network-wired fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No connections yet</h4>
+                            <p class="text-muted">Start networking with founders and other professionals</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Settings Tab -->
+                <div class="tab-pane fade" id="profile">
+                    <h2 class="fw-bold mb-4">Profile Settings</h2>
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <form id="profileForm">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">First Name</label>
+                                        <input type="text" class="form-control" value="{{ current_user.first_name }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Last Name</label>
+                                        <input type="text" class="form-control" value="{{ current_user.last_name }}">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Professional Summary</label>
+                                        <textarea class="form-control" rows="4" placeholder="Describe your skills, experience, and career goals...">{{ current_user.bio or '' }}</textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Location</label>
+                                        <input type="text" class="form-control" value="{{ current_user.location or '' }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">LinkedIn URL</label>
+                                        <input type="url" class="form-control" value="{{ current_user.linkedin_url or '' }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">GitHub URL</label>
+                                        <input type="url" class="form-control" value="{{ current_user.github_url or '' }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Portfolio Website</label>
+                                        <input type="url" class="form-control" value="{{ current_user.website_url or '' }}">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Skills</label>
+                                        <input type="text" class="form-control" placeholder="e.g., JavaScript, Python, Marketing, Design...">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Career Interests</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="interestFullTime">
+                                            <label class="form-check-label" for="interestFullTime">Full-time positions</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="interestPartTime">
+                                            <label class="form-check-label" for="interestPartTime">Part-time positions</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="interestContract">
+                                            <label class="form-check-label" for="interestContract">Contract work</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="interestCofounder">
+                                            <label class="form-check-label" for="interestCofounder">Co-founder opportunities</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Job Application Modal -->
+<div class="modal fade" id="applyJobModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Apply for Position</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="jobDetails" class="mb-4"></div>
+                <form id="applicationForm">
+                    <input type="hidden" id="jobId" name="job_id">
+                    <div class="mb-3">
+                        <label class="form-label">Cover Letter</label>
+                        <textarea class="form-control" name="cover_letter" rows="6" placeholder="Write a compelling cover letter explaining why you're interested in this position..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Resume/CV URL</label>
+                        <input type="url" class="form-control" name="resume_url" placeholder="Link to your resume or portfolio">
+                        <div class="form-text">Provide a link to your resume, LinkedIn profile, or portfolio</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitApplication()">Submit Application</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Dashboard functionality
+document.addEventListener('DOMContentLoaded', function() {
+    loadDashboardData();
+    loadJobs();
+    loadStartups();
+});
+
+function showTab(tabName) {
+    const tabElement = document.querySelector(`[href="#${tabName}"]`);
+    if (tabElement) {
+        const tab = new bootstrap.Tab(tabElement);
+        tab.show();
+    }
+}
+
+async function loadDashboardData() {
+    try {
+        // Load application data would go here
+        // For now, we'll use placeholder data
+        document.getElementById('totalApplications').textContent = '0';
+        document.getElementById('acceptedApplications').textContent = '0';
+        document.getElementById('pendingApplications').textContent = '0';
+        document.getElementById('connectionsCount').textContent = '0';
+    } catch (error) {
+        console.error('Error loading dashboard data:', error);
+    }
+}
+
+async function loadJobs() {
+    try {
+        const response = await fetch('/api/jobs');
+        const data = await response.json();
+        
+        const container = document.getElementById('jobsContainer');
+        
+        if (data.jobs && data.jobs.length > 0) {
+            container.innerHTML = data.jobs.map(job => `
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h5 class="card-title mb-2">${job.title}</h5>
+                                <p class="text-muted mb-2">${job.startup.name}</p>
+                                <div class="d-flex gap-2 mb-2">
+                                    <span class="badge bg-primary">${job.role_type.replace('_', ' ')}</span>
+                                    ${job.experience_level ? `<span class="badge bg-secondary">${job.experience_level}</span>` : ''}
+                                    ${job.remote_allowed ? '<span class="badge bg-success">Remote OK</span>' : ''}
+                                    ${job.salary_min ? `<span class="badge bg-info">$${job.salary_min.toLocaleString()}+</span>` : ''}
+                                </div>
+                                <p class="card-text">${job.description.substring(0, 150)}...</p>
+                                ${job.location ? `<small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i>${job.location}</small>` : ''}
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-primary" onclick="viewJob(${job.id})">
+                                        <i class="fas fa-eye me-2"></i>View Details
+                                    </button>
+                                    <button class="btn btn-primary" onclick="openApplicationModal(${job.id})">
+                                        <i class="fas fa-paper-plane me-2"></i>Apply Now
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        } else {
+            container.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No jobs found</h4>
+                    <p class="text-muted">Check back later for new opportunities</p>
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error('Error loading jobs:', error);
+    }
+}
+
+async function loadStartups() {
+    try {
+        const response = await fetch('/api/startups?looking_for=team');
+        const data = await response.json();
+        
+        const container = document.getElementById('startupsContainer');
+        
+        if (data.startups && data.startups.length > 0) {
+            container.innerHTML = data.startups.map(startup => `
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h5 class="card-title mb-2">${startup.name}</h5>
+                                <p class="text-muted mb-2">${startup.tagline || ''}</p>
+                                <div class="d-flex gap-2 mb-2">
+                                    <span class="badge bg-primary">${startup.industry}</span>
+                                    <span class="badge bg-secondary">${startup.stage}</span>
+                                    ${startup.looking_for_cofounders ? '<span class="badge bg-warning">Seeking Co-founders</span>' : ''}
+                                    ${startup.looking_for_team ? '<span class="badge bg-success">Hiring</span>' : ''}
+                                </div>
+                                <p class="card-text">${startup.description.substring(0, 150)}...</p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-primary" onclick="viewStartup(${startup.id})">
+                                        <i class="fas fa-eye me-2"></i>View Details
+                                    </button>
+                                    <button class="btn btn-success" onclick="connectWithFounder(${startup.founder.id})">
+                                        <i class="fas fa-handshake me-2"></i>Connect
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        } else {
+            container.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-rocket fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No startups found</h4>
+                    <p class="text-muted">Check back later for new opportunities</p>
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error('Error loading startups:', error);
+    }
+}
+
+async function openApplicationModal(jobId) {
+    try {
+        const response = await fetch(`/api/jobs/${jobId}`);
+        const job = await response.json();
+        
+        document.getElementById('jobId').value = jobId;
+        document.getElementById('jobDetails').innerHTML = `
+            <div class="border-start border-primary border-4 ps-3">
+                <h6 class="fw-bold">${job.title}</h6>
+                <p class="text-muted mb-1">${job.startup.name}</p>
+                <small class="text-muted">${job.location || 'Location not specified'}</small>
+            </div>
+        `;
+        
+        const modal = new bootstrap.Modal(document.getElementById('applyJobModal'));
+        modal.show();
+    } catch (error) {
+        console.error('Error loading job details:', error);
+    }
+}
+
+async function submitApplication() {
+    const form = document.getElementById('applicationForm');
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+    const jobId = document.getElementById('jobId').value;
+    
+    try {
+        const response = await fetch(`/api/jobs/${jobId}/apply`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('applyJobModal'));
+            modal.hide();
+            form.reset();
+            loadDashboardData();
+            alert('Application submitted successfully!');
+        } else {
+            alert(result.error || 'Failed to submit application');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+    }
+}
+
+function viewJob(jobId) {
+    // Open job details in a new tab or modal
+    window.open(`/job/${jobId}`, '_blank');
+}
+
+function viewStartup(startupId) {
+    // Open startup details in a new tab or modal
+    window.open(`/startup/${startupId}`, '_blank');
+}
+
+function connectWithFounder(founderId) {
+    // Connect with founder functionality
+    alert('Connection request sent! (Feature to be implemented)');
+}
+
+function applyJobFilters() {
+    // Apply job filters and reload
+    loadJobs();
+}
+
+function applyStartupFilters() {
+    // Apply startup filters and reload
+    loadStartups();
+}
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.nav-pills .nav-link {
+    color: #6c757d;
+    border-radius: 8px;
+    margin-bottom: 4px;
+}
+
+.nav-pills .nav-link.active {
+    background-color: #ffc107;
+    color: #000;
+}
+
+.nav-pills .nav-link:hover {
+    background-color: #f8f9fa;
+}
+
+.card {
+    border-radius: 12px;
+}
+
+.avatar-lg {
+    width: 80px;
+    height: 80px;
+}
+
+.bg-primary, .bg-success, .bg-warning, .bg-info {
+    width: 60px;
+    height: 60px;
+}
+
+.tab-content {
+    min-height: 600px;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.border-start {
+    border-width: 4px !important;
+}
+</style>
+{% endblock %}

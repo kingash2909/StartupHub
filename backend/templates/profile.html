@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - StartupHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <div class="avatar-xl mx-auto mb-3">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 120px; height: 120px;">
+                                <i class="fas fa-user fa-3x"></i>
+                            </div>
+                        </div>
+                        <h2 class="fw-bold">{{ current_user.first_name }} {{ current_user.last_name }}</h2>
+                        <p class="text-muted">{{ current_user.user_type.title() }}</p>
+                        <span class="badge bg-primary">{{ current_user.location or 'Location not set' }}</span>
+                    </div>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Email</h6>
+                            <p>{{ current_user.email }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Username</h6>
+                            <p>{{ current_user.username }}</p>
+                        </div>
+                        <div class="col-12">
+                            <h6 class="text-muted">Bio</h6>
+                            <p>{{ current_user.bio or 'No bio available' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">LinkedIn</h6>
+                            {% if current_user.linkedin_url %}
+                                <a href="{{ current_user.linkedin_url }}" target="_blank" class="text-decoration-none">
+                                    <i class="fab fa-linkedin me-1"></i>View Profile
+                                </a>
+                            {% else %}
+                                <p class="text-muted">Not provided</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">GitHub</h6>
+                            {% if current_user.github_url %}
+                                <a href="{{ current_user.github_url }}" target="_blank" class="text-decoration-none">
+                                    <i class="fab fa-github me-1"></i>View Profile
+                                </a>
+                            {% else %}
+                                <p class="text-muted">Not provided</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <a href="{{ url_for('settings') }}" class="btn btn-primary">
+                            <i class="fas fa-edit me-2"></i>Edit Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block title %}Connect with Investors - StartupHub{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-4">Meet Our Investors</h1>
+                <p class="lead mb-4">
+                    Connect with angel investors, VCs, and funding partners who are actively looking for the next big opportunity.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <div class="input-group" style="max-width: 400px;">
+                        <input type="text" class="form-control form-control-lg" placeholder="Search investors..." id="searchInput">
+                        <button class="btn btn-outline-light" type="button">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <button class="btn btn-warning btn-lg">
+                        <i class="fas fa-handshake me-2"></i>Connect with Investors
+                    </button>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <i class="fas fa-hand-holding-usd display-1 text-warning"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Investment Types -->
+<section class="py-3 bg-light">
+    <div class="container">
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+            <button class="btn btn-outline-primary btn-sm filter-btn active" data-filter="all">All Investors</button>
+            <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="angel">Angel Investors</button>
+            <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="vc">Venture Capital</button>
+            <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="seed">Seed Funding</button>
+            <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="series_a">Series A</button>
+            <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="growth">Growth Capital</button>
+        </div>
+    </div>
+</section>
+
+<!-- Investors Grid -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Sidebar Filters -->
+            <div class="col-lg-3 mb-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0">Filter Investors</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Investment Range</label>
+                            <select class="form-select form-select-sm">
+                                <option value="">Any Amount</option>
+                                <option value="0-50000">$0 - $50K</option>
+                                <option value="50000-250000">$50K - $250K</option>
+                                <option value="250000-1000000">$250K - $1M</option>
+                                <option value="1000000-5000000">$1M - $5M</option>
+                                <option value="5000000+">$5M+</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Industries</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="techIndustry" value="technology">
+                                <label class="form-check-label" for="techIndustry">Technology</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="healthIndustry" value="healthcare">
+                                <label class="form-check-label" for="healthIndustry">Healthcare</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="financeIndustry" value="finance">
+                                <label class="form-check-label" for="financeIndustry">Finance</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="eduIndustry" value="education">
+                                <label class="form-check-label" for="eduIndustry">Education</label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="form-control form-control-sm" placeholder="City, Country">
+                        </div>
+                        
+                        <button class="btn btn-primary w-100" onclick="applyFilters()">Apply Filters</button>
+                    </div>
+                </div>
+                
+                <!-- Investment Tips -->
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body">
+                        <h6 class="text-primary"><i class="fas fa-lightbulb me-2"></i>Investment Tips</h6>
+                        <ul class="list-unstyled small text-muted">
+                            <li class="mb-2">• Have a clear business plan ready</li>
+                            <li class="mb-2">• Know your market and competition</li>
+                            <li class="mb-2">• Prepare financial projections</li>
+                            <li class="mb-2">• Practice your pitch presentation</li>
+                            <li>• Be ready to discuss equity terms</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Investors List -->
+            <div class="col-lg-9">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="mb-0">Active Investors</h4>
+                    <span class="text-muted" id="resultsCount">Loading...</span>
+                </div>
+                
+                <div id="investorsContainer" class="row g-4">
+                    <!-- Loading placeholder -->
+                    <div class="col-12 text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="text-muted mt-3">Loading investors...</p>
+                    </div>
+                </div>
+                
+                <!-- Load More Button -->
+                <div class="text-center mt-4">
+                    <button class="btn btn-outline-primary" id="loadMoreBtn" style="display: none;">
+                        <i class="fas fa-plus me-2"></i>Load More Investors
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">How to Connect with Investors</h2>
+            <p class="lead text-muted">Simple steps to get funding for your startup</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6 text-center">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <span class="h3 mb-0">1</span>
+                </div>
+                <h5>Create Your Profile</h5>
+                <p class="text-muted">Build a compelling startup profile with your business plan and pitch deck.</p>
+            </div>
+            <div class="col-lg-3 col-md-6 text-center">
+                <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <span class="h3 mb-0">2</span>
+                </div>
+                <h5>Find Matching Investors</h5>
+                <p class="text-muted">Browse investors who are interested in your industry and stage.</p>
+            </div>
+            <div class="col-lg-3 col-md-6 text-center">
+                <div class="bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <span class="h3 mb-0">3</span>
+                </div>
+                <h5>Send Connection Request</h5>
+                <p class="text-muted">Reach out with a personalized message and your pitch.</p>
+            </div>
+            <div class="col-lg-3 col-md-6 text-center">
+                <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <span class="h3 mb-0">4</span>
+                </div>
+                <h5>Secure Funding</h5>
+                <p class="text-muted">Present your startup and negotiate investment terms.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentPage = 1;
+let currentFilters = {};
+let allInvestors = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadInvestors();
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    // Filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentFilters.type = this.dataset.filter === 'all' ? null : this.dataset.filter;
+            currentPage = 1;
+            loadInvestors();
+        });
+    });
+    
+    // Search input
+    const searchInput = document.getElementById('searchInput');
+    let searchTimeout;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            currentFilters.search = this.value;
+            currentPage = 1;
+            loadInvestors();
+        }, 300);
+    });
+    
+    // Load more button
+    document.getElementById('loadMoreBtn').addEventListener('click', function() {
+        currentPage++;
+        loadInvestors(true);
+    });
+}
+
+async function loadInvestors(append = false) {
+    try {
+        const params = new URLSearchParams({
+            page: currentPage,
+            per_page: 12,
+            user_type: 'investor',
+            ...currentFilters
+        });
+        
+        const response = await fetch(`/api/users?${params}`);
+        const data = await response.json();
+        
+        if (!append) {
+            allInvestors = data.users;
+        } else {
+            allInvestors = [...allInvestors, ...data.users];
+        }
+        
+        renderInvestors(allInvestors, !append);
+        updateResultsCount(data.total);
+        
+        // Show/hide load more button
+        const loadMoreBtn = document.getElementById('loadMoreBtn');
+        if (data.current_page < data.pages) {
+            loadMoreBtn.style.display = 'block';
+        } else {
+            loadMoreBtn.style.display = 'none';
+        }
+        
+    } catch (error) {
+        console.error('Error loading investors:', error);
+        document.getElementById('investorsContainer').innerHTML = `
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-exclamation-triangle text-warning fa-3x mb-3"></i>
+                <h5>Error Loading Investors</h5>
+                <p class="text-muted">Please try again later.</p>
+            </div>
+        `;
+    }
+}
+
+function renderInvestors(investors, clear = true) {
+    const container = document.getElementById('investorsContainer');
+    
+    if (clear) {
+        container.innerHTML = '';
+    }
+    
+    if (investors.length === 0) {
+        container.innerHTML = `
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h5>No Investors Found</h5>
+                <p class="text-muted">Try adjusting your filters or search terms.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    investors.forEach(investor => {
+        const investorCard = createInvestorCard(investor);
+        container.insertAdjacentHTML('beforeend', investorCard);
+    });
+}
+
+function createInvestorCard(investor) {
+    return `
+        <div class="col-lg-6 col-xl-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4 text-center">
+                    <div class="avatar-lg mx-auto mb-3">
+                        <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <i class="fas fa-user fa-2x"></i>
+                        </div>
+                    </div>
+                    <h5 class="card-title">${investor.first_name} ${investor.last_name}</h5>
+                    <p class="text-muted mb-3">${investor.bio || 'Experienced investor looking for innovative startups'}</p>
+                    
+                    <div class="mb-3">
+                        <span class="badge bg-success">Investor</span>
+                        ${investor.location ? `<span class="badge bg-secondary">${investor.location}</span>` : ''}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary btn-sm" onclick="connectWithInvestor(${investor.id})">
+                            <i class="fas fa-handshake me-1"></i>Connect
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="viewProfile(${investor.id})">
+                            <i class="fas fa-eye me-1"></i>View Profile
+                        </button>
+                    </div>
+                    
+                    <div class="mt-3 d-flex justify-content-center gap-2">
+                        ${investor.linkedin_url ? `<a href="${investor.linkedin_url}" target="_blank" class="text-primary"><i class="fab fa-linkedin"></i></a>` : ''}
+                        ${investor.website_url ? `<a href="${investor.website_url}" target="_blank" class="text-info"><i class="fas fa-globe"></i></a>` : ''}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function updateResultsCount(total) {
+    document.getElementById('resultsCount').textContent = `${total} investors available`;
+}
+
+function connectWithInvestor(investorId) {
+    // Implement connection functionality
+    alert('Connection request sent to investor!');
+}
+
+function viewProfile(investorId) {
+    // Implement view profile functionality
+    window.location.href = `/profile/${investorId}`;
+}
+
+function applyFilters() {
+    // Collect filter values
+    const industries = [];
+    document.querySelectorAll('input[type="checkbox"][id$="Industry"]:checked').forEach(cb => {
+        industries.push(cb.value);
+    });
+    
+    currentFilters.industries = industries.join(',');
+    currentPage = 1;
+    loadInvestors();
+}
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.filter-btn.active {
+    background-color: var(--bs-primary);
+    color: white;
+    border-color: var(--bs-primary);
+}
+
+.card {
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+}
+</style>
+{% endblock %}

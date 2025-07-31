@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Startups - StartupHub{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-4">Discover Amazing Startups</h1>
+                <p class="lead mb-4">
+                    Explore innovative companies, connect with founders, and find your next investment opportunity or career move.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <button class="btn btn-warning btn-lg" data-bs-toggle="modal" data-bs-target="#filterModal">
+                        <i class="fas fa-filter me-2"></i>Filter Startups
+                    </button>
+                    <div class="input-group" style="max-width: 400px;">
+                        <input type="text" class="form-control form-control-lg" placeholder="Search startups..." id="searchInput">
+                        <button class="btn btn-outline-light" type="button">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <i class="fas fa-rocket display-1 text-warning"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Filters Bar -->
+<section class="py-3 bg-light">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-outline-primary btn-sm filter-btn active" data-filter="all">All</button>
+                    <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="technology">Technology</button>
+                    <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="healthcare">Healthcare</button>
+                    <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="finance">Finance</button>
+                    <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="education">Education</button>
+                    <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="ecommerce">E-commerce</button>
+                </div>
+            </div>
+            <div class="col-lg-4 text-end">
+                <select class="form-select form-select-sm" id="sortSelect" style="max-width: 200px; margin-left: auto;">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="funding">Funding Goal</option>
+                    <option value="stage">Stage</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Startups Grid -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Sidebar Filters -->
+            <div class="col-lg-3 mb-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0">Advanced Filters</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Stage</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="stageIdea" value="idea">
+                                <label class="form-check-label" for="stageIdea">Idea</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="stageMvp" value="mvp">
+                                <label class="form-check-label" for="stageMvp">MVP</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="stageEarly" value="early">
+                                <label class="form-check-label" for="stageEarly">Early Stage</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="stageGrowth" value="growth">
+                                <label class="form-check-label" for="stageGrowth">Growth</label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Looking For</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="lookingInvestment">
+                                <label class="form-check-label" for="lookingInvestment">Investment</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="lookingCofounders">
+                                <label class="form-check-label" for="lookingCofounders">Co-founders</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="lookingTeam">
+                                <label class="form-check-label" for="lookingTeam">Team Members</label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Funding Range</label>
+                            <select class="form-select form-select-sm">
+                                <option value="">Any Amount</option>
+                                <option value="0-50000">$0 - $50K</option>
+                                <option value="50000-250000">$50K - $250K</option>
+                                <option value="250000-1000000">$250K - $1M</option>
+                                <option value="1000000+">$1M+</option>
+                            </select>
+                        </div>
+                        
+                        <button class="btn btn-primary w-100" onclick="applyFilters()">Apply Filters</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Startups List -->
+            <div class="col-lg-9">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="mb-0">Featured Startups</h4>
+                    <span class="text-muted" id="resultsCount">Loading...</span>
+                </div>
+                
+                <div id="startupsContainer" class="row g-4">
+                    <!-- Loading placeholder -->
+                    <div class="col-12 text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="text-muted mt-3">Loading startups...</p>
+                    </div>
+                </div>
+                
+                <!-- Load More Button -->
+                <div class="text-center mt-4">
+                    <button class="btn btn-outline-primary" id="loadMoreBtn" style="display: none;">
+                        <i class="fas fa-plus me-2"></i>Load More Startups
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentPage = 1;
+let currentFilters = {};
+let allStartups = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadStartups();
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    // Filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentFilters.industry = this.dataset.filter === 'all' ? null : this.dataset.filter;
+            currentPage = 1;
+            loadStartups();
+        });
+    });
+    
+    // Search input
+    const searchInput = document.getElementById('searchInput');
+    let searchTimeout;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            currentFilters.search = this.value;
+            currentPage = 1;
+            loadStartups();
+        }, 300);
+    });
+    
+    // Sort select
+    document.getElementById('sortSelect').addEventListener('change', function() {
+        currentFilters.sort = this.value;
+        currentPage = 1;
+        loadStartups();
+    });
+    
+    // Load more button
+    document.getElementById('loadMoreBtn').addEventListener('click', function() {
+        currentPage++;
+        loadStartups(true);
+    });
+}
+
+async function loadStartups(append = false) {
+    try {
+        const params = new URLSearchParams({
+            page: currentPage,
+            per_page: 12,
+            ...currentFilters
+        });
+        
+        const response = await fetch(`/api/startups?${params}`);
+        const data = await response.json();
+        
+        if (!append) {
+            allStartups = data.startups;
+        } else {
+            allStartups = [...allStartups, ...data.startups];
+        }
+        
+        renderStartups(allStartups, !append);
+        updateResultsCount(data.total);
+        
+        // Show/hide load more button
+        const loadMoreBtn = document.getElementById('loadMoreBtn');
+        if (data.current_page < data.pages) {
+            loadMoreBtn.style.display = 'block';
+        } else {
+            loadMoreBtn.style.display = 'none';
+        }
+        
+    } catch (error) {
+        console.error('Error loading startups:', error);
+        document.getElementById('startupsContainer').innerHTML = `
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-exclamation-triangle text-warning fa-3x mb-3"></i>
+                <h5>Error Loading Startups</h5>
+                <p class="text-muted">Please try again later.</p>
+            </div>
+        `;
+    }
+}
+
+function renderStartups(startups, clear = true) {
+    const container = document.getElementById('startupsContainer');
+    
+    if (clear) {
+        container.innerHTML = '';
+    }
+    
+    if (startups.length === 0) {
+        container.innerHTML = `
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h5>No Startups Found</h5>
+                <p class="text-muted">Try adjusting your filters or search terms.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    startups.forEach(startup => {
+        const startupCard = createStartupCard(startup);
+        container.insertAdjacentHTML('beforeend', startupCard);
+    });
+}
+
+function createStartupCard(startup) {
+    const lookingForBadges = [];
+    if (startup.looking_for_investment) lookingForBadges.push('<span class="badge bg-success me-1">Investment</span>');
+    if (startup.looking_for_cofounders) lookingForBadges.push('<span class="badge bg-warning me-1">Co-founders</span>');
+    if (startup.looking_for_team) lookingForBadges.push('<span class="badge bg-info me-1">Team</span>');
+    
+    return `
+        <div class="col-lg-6 col-xl-4">
+            <div class="card h-100 border-0 shadow-sm startup-card">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="startup-logo me-3">
+                            <div class="bg-primary text-white rounded d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="fas fa-rocket fa-lg"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="card-title mb-1">${startup.name}</h5>
+                            <p class="text-muted small mb-0">${startup.tagline || 'Innovative startup'}</p>
+                        </div>
+                    </div>
+                    
+                    <p class="card-text text-muted mb-3">${startup.description.substring(0, 120)}...</p>
+                    
+                    <div class="mb-3">
+                        <span class="badge bg-primary me-1">${startup.industry}</span>
+                        <span class="badge bg-secondary me-1">${startup.stage}</span>
+                    </div>
+                    
+                    ${lookingForBadges.length > 0 ? `<div class="mb-3">${lookingForBadges.join('')}</div>` : ''}
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1"></i>${startup.founder ? startup.founder.first_name + ' ' + startup.founder.last_name : 'Anonymous'}
+                        </small>
+                        <a href="/startup/${startup.id}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-eye me-1"></i>View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function updateResultsCount(total) {
+    document.getElementById('resultsCount').textContent = `${total} startups found`;
+}
+
+function applyFilters() {
+    // Collect all filter values
+    const stages = [];
+    document.querySelectorAll('input[type="checkbox"][id^="stage"]:checked').forEach(cb => {
+        stages.push(cb.value);
+    });
+    
+    const lookingFor = [];
+    if (document.getElementById('lookingInvestment').checked) lookingFor.push('investment');
+    if (document.getElementById('lookingCofounders').checked) lookingFor.push('cofounders');
+    if (document.getElementById('lookingTeam').checked) lookingFor.push('team');
+    
+    currentFilters.stages = stages.join(',');
+    currentFilters.looking_for = lookingFor.join(',');
+    currentPage = 1;
+    loadStartups();
+}
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.startup-card {
+    transition: all 0.3s ease;
+}
+
+.startup-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+}
+
+.filter-btn.active {
+    background-color: var(--bs-primary);
+    color: white;
+    border-color: var(--bs-primary);
+}
+
+.startup-logo {
+    flex-shrink: 0;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+</style>
+{% endblock %}
